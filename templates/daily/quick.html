@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Ovqat va uyqu{% endblock %}
+{% block heading %}Ovqat va uyqu qaydlari{% endblock %}
+{% block content %}
+<div class="card"><div class="card-head"><h2>{{ group.name|default:"Guruh yo'q" }} — {{ day|date:"d.m.Y" }}</h2></div><div class="card-body">
+  {% include "partials/group_day.html" %}
+  <form method="post" novalidate>{% csrf_token %}
+  <div class="table-responsive"><table class="table align-middle entry wide">
+    <thead><tr><th>Bola</th><th>Nonushta</th><th>Tushlik</th><th>Poldnik</th><th>Kechki</th><th>Uxladi</th><th>Uyg'ondi</th><th>Uyqu</th></tr></thead><tbody>
+    {% for child, form in rows %}
+      <tr><td>{{ child.full_name }}{% if child.allergy_notes %} <span title="Allergiya: {{ child.allergy_notes }}">⚠</span>{% endif %}
+        {% for e in form.non_field_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+        {% for field in form %}{% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}{% endfor %}</td>
+        {% for field in form %}<td>{{ field }}</td>{% endfor %}</tr>
+    {% empty %}<tr><td colspan="8" class="empty">Bu guruhda faol bola yo'q</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% if rows %}<button class="btn btn-primary">Saqlash</button>{% endif %}
+  </form>
+</div></div>
+{% endblock %}

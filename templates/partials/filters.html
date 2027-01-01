@@ -1,0 +1,12 @@
+<form method="get" class="row g-2 mb-3">
+  {% if searchable %}<div class="col-12 col-md"><input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Qidirish..." aria-label="Qidirish"></div>{% endif %}
+  {% for f in filters %}
+  <div class="col-6 col-md-auto"><select name="{{ f.param }}" class="form-select" aria-label="{{ f.label }}">
+    <option value="">{{ f.label }}: hammasi</option>
+    {% for value, text in f.options %}<option value="{{ value }}" {% if value == f.current %}selected{% endif %}>{{ text }}</option>{% endfor %}
+  </select></div>
+  {% endfor %}
+  {% if month_filter is not None %}<div class="col-6 col-md-auto"><input type="month" name="month" value="{{ month_filter }}" class="form-control" aria-label="Oy"></div>{% endif %}
+  <div class="col-auto"><button class="btn btn-primary"><i class="fa-solid fa-magnifying-glass me-1"></i>Qidirish</button>
+    <a class="btn btn-light" href="{{ request.path }}">Tozalash</a></div>
+</form>

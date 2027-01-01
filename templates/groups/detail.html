@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block heading %}{{ group.name }}{% endblock %}
+{% block content %}
+<div class="quick">
+  <a class="btn btn-primary" href="{% url 'attendance:mark' %}?group={{ group.pk }}">Davomat</a>
+  <a class="btn btn-outline-primary" href="{% url 'reports:quick' %}?group={{ group.pk }}">Ovqat va uyqu</a>
+  <a class="btn btn-outline-primary" href="{% url 'notifications:announcement_add' %}">Guruhga e'lon</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8"><div class="card"><div class="card-head"><h2>Bolalar ({{ children|length }} / {{ group.capacity }})</h2></div>
+    <div class="list-group list-group-flush">{% for c in children %}<a class="list-group-item list-group-item-action d-flex align-items-center gap-3" href="{% url 'children:detail' c.pk %}"><span class="avatar">{{ c.full_name|initials }}</span><span><b>{{ c.full_name }}</b><small class="d-block text-muted">{{ c.age }} yosh{% if c.allergy_notes %} · ⚠ allergiya{% endif %}</small></span></a>{% empty %}<div class="list-group-item text-muted">Bola yo'q</div>{% endfor %}</div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-head"><h2>Jadval</h2></div>
+    <ul class="list-group list-group-flush">{% for s in schedules %}<li class="list-group-item small"><b>{{ s.get_weekday_display }}</b> {{ s.start_time|time:"H:i" }} — {{ s.title }}</li>{% empty %}<li class="list-group-item text-muted">Jadval yo'q</li>{% endfor %}</ul></div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+<figure>
+  {% if m.kind == 'video' %}<video controls preload="metadata" src="{% url 'reports:media' m.pk %}"></video>
+  {% else %}<a href="{% url 'reports:media' m.pk %}" target="_blank" rel="noopener"><img src="{% url 'reports:media' m.pk %}" alt="{{ m.caption|default:'Rasm' }}" loading="lazy"></a>{% endif %}
+  <figcaption>{{ m.caption }} <small class="text-muted d-block">{{ m.child }} · {{ m.created_at|date:"d.m.Y" }}</small></figcaption>
+</figure>

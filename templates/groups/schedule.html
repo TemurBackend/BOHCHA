@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Dars jadvali{% endblock %}
+{% block heading %}Dars jadvali{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <form method="get" class="d-flex gap-2">
+    <select name="group" class="form-select" aria-label="Guruh"><option value="">Barcha guruhlar</option>{% for g in groups %}<option value="{{ g.pk }}" {% if g.pk == selected %}selected{% endif %}>{{ g.name }}</option>{% endfor %}</select>
+    {% if user.role == 'teacher' %}<label class="form-check align-self-center text-nowrap"><input class="form-check-input" type="checkbox" name="mine" value="1" {% if mine %}checked{% endif %}> Faqat meniki</label>{% endif %}
+    <button class="btn btn-primary">Ko'rsatish</button>
+  </form>
+  {% if user.role == 'admin' %}<a class="btn btn-primary ms-auto" href="{% url 'groups:schedule_add' %}"><i class="fa-solid fa-plus me-1"></i>Mashg'ulot</a>{% endif %}
+</div>
+<div class="week-grid">
+{% for name, items in days %}
+  <div class="card"><div class="card-head"><h2>{{ name }}</h2></div><ul class="list-group list-group-flush">
+  {% for s in items %}<li class="list-group-item"><b>{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}</b><div>{{ s.title }}</div><small class="text-muted">{{ s.group }}{% if s.teacher %} · {{ s.teacher }}{% endif %}</small>
+    {% if user.role == 'admin' %}<div class="mt-1"><a class="btn btn-sm btn-outline-secondary" href="{% url 'groups:schedule_edit' s.pk %}" aria-label="Tahrirlash"><i class="fa-solid fa-pen"></i></a> <a class="btn btn-sm btn-outline-danger" href="{% url 'groups:schedule_delete' s.pk %}" data-confirm="Mashg'ulot o'chirilsinmi?" aria-label="O'chirish"><i class="fa-solid fa-trash"></i></a></div>{% endif %}</li>
+  {% empty %}<li class="list-group-item text-muted">—</li>{% endfor %}
+  </ul></div>
+{% endfor %}
+</div>
+{% endblock %}

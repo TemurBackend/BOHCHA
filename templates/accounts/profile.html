@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block heading %}Profil{% endblock %}
+{% block title %}Profil{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-6"><div class="card"><div class="card-head"><h2>Shaxsiy ma'lumotlar</h2></div><div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="profile">{% include "partials/form_fields.html" with form=profile_form %}<button class="btn btn-primary mt-3">Saqlash</button></form>
+  </div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-head"><h2>Parolni o'zgartirish</h2></div><div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="action" value="password">{% include "partials/form_fields.html" with form=password_form %}<button class="btn btn-primary mt-3">O'zgartirish</button></form>
+  </div></div></div>
+</div>
+{% endblock %}

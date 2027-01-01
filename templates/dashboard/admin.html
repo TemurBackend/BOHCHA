@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block content %}
+<div class="stat-grid">
+  {% include "partials/stat.html" with icon="fa-child-reaching" color="indigo" label="Bolalar" value=total_children %}
+  {% include "partials/stat.html" with icon="fa-people-roof" color="teal" label="Ota-onalar" value=total_parents %}
+  {% include "partials/stat.html" with icon="fa-chalkboard-user" color="amber" label="Tarbiyachilar" value=total_teachers %}
+  {% include "partials/stat.html" with icon="fa-shapes" color="rose" label="Faol guruhlar" value=active_groups %}
+  {% with rate=attendance.rate|stringformat:"d" %}{% include "partials/stat.html" with icon="fa-clipboard-check" color="teal" label="Bugun kelgan" value=attendance.attended hint=rate|add:"% davomat" %}{% endwith %}
+  {% include "partials/stat.html" with icon="fa-user-xmark" color="rose" label="Bugun kelmagan" value=attendance.absent %}
+  {% include "partials/stat.html" with icon="fa-sack-dollar" color="indigo" label="Shu oy tushumi" value=revenue_month|som %}
+  {% include "partials/stat.html" with icon="fa-circle-exclamation" color="amber" label="To'lanmagan" value=unpaid_total|som %}
+</div>
+<div class="row g-4">
+  <div class="col-xl-8"><div class="card h-100"><div class="card-head"><h2>Davomat (14 kun)</h2></div><div class="card-body"><div class="chart"><canvas data-chart="attendance" data-type="line" data-label="Kelgan bolalar"></canvas></div></div></div></div>
+  <div class="col-xl-4"><div class="card h-100"><div class="card-head"><h2>Guruhlar bo'yicha</h2></div><div class="card-body"><div class="chart"><canvas data-chart="groups" data-type="doughnut" data-label="Bolalar"></canvas></div></div></div></div>
+  <div class="col-xl-8"><div class="card h-100"><div class="card-head"><h2>Oylik tushum (so'm)</h2><a href="{% url 'analytics:show' 'financial' %}">Batafsil</a></div><div class="card-body"><div class="chart"><canvas data-chart="revenue" data-type="bar" data-label="Tushum"></canvas></div></div></div></div>
+  <div class="col-xl-4"><div class="card h-100"><div class="card-head"><h2>So'nggi amallar</h2></div>
+    <ul class="list-group list-group-flush">{% for a in activities %}<li class="list-group-item small">{{ a.action }}<div class="text-muted">{{ a.user|default:"Tizim" }} · {{ a.created_at|date:"d.m H:i" }}</div></li>{% empty %}<li class="list-group-item text-muted">Hali amal yo'q</li>{% endfor %}</ul></div></div>
+  <div class="col-12"><div class="card"><div class="card-head"><h2>Qarzdorlik</h2><a href="{% url 'payments:list' %}?state=debt">Hammasi</a></div>
+    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Bola</th><th>Oy</th><th>Qoldiq</th><th>Muddat</th><th>Holat</th></tr></thead><tbody>
+    {% for i in unpaid %}<tr><td><a href="{% url 'payments:detail' i.pk %}">{{ i.child }}</a></td><td>{{ i.month|date:"m.Y" }}</td><td>{{ i.balance|som }}</td><td>{{ i.due_date|date:"d.m.Y" }}</td><td><span class="badge bg-{{ i.state.1 }}-subtle text-{{ i.state.1 }}-emphasis">{{ i.state.0 }}</span></td></tr>
+    {% empty %}<tr><td colspan="5" class="empty">Qarzdorlik yo'q</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+</div>
+{{ charts|json_script:"chart-data" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/chartjs/chart.umd.js' %}"></script>{% endblock %}

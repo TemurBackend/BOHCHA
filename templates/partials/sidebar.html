@@ -1,0 +1,25 @@
+{% load ui %}
+<div class="brand"><span class="brand-icon"><i class="fa-solid fa-sun"></i></span><span>{{ kindergarten.name }}</span>
+  <button type="button" class="btn-close btn-close-white ms-auto d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Yopish"></button></div>
+<nav class="side-nav">
+  <a href="{% url 'core:dashboard' %}" class="{% if request.path == '/' %}active{% endif %}"><i class="fa-solid fa-chart-pie"></i>Bosh sahifa</a>
+  <a href="{% url 'children:list' %}" class="{% nav_active '/children/' %}"><i class="fa-solid fa-child-reaching"></i>{% if user.role == 'parent' %}Farzandlarim{% else %}Bolalar{% endif %}</a>
+  {% if user.role == 'admin' %}
+  <a href="{% url 'parents:list' %}" class="{% nav_active '/parents/' %}"><i class="fa-solid fa-people-roof"></i>Ota-onalar</a>
+  <a href="{% url 'teachers:list' %}" class="{% nav_active '/teachers/' %}"><i class="fa-solid fa-chalkboard-user"></i>Tarbiyachilar</a>
+  {% endif %}
+  {% if user.role != 'parent' %}
+  <a href="{% url 'groups:list' %}" class="{% if request.resolver_match.namespace == 'groups' and 'schedule' not in request.path %}active{% endif %}"><i class="fa-solid fa-shapes"></i>Guruhlar</a>
+  <a href="{% url 'attendance:mark' %}" class="{% if request.resolver_match.url_name == 'mark' %}active{% endif %}"><i class="fa-solid fa-clipboard-check"></i>Davomat</a>
+  {% endif %}
+  <a href="{% url 'attendance:history' %}" class="{% if request.resolver_match.url_name == 'history' %}active{% endif %}"><i class="fa-solid fa-clock-rotate-left"></i>Davomat tarixi</a>
+  <a href="{% url 'reports:list' %}" class="{% if request.resolver_match.namespace == 'reports' and request.resolver_match.url_name != 'gallery' %}active{% endif %}"><i class="fa-solid fa-book-open"></i>Kundalik hisobot</a>
+  <a href="{% url 'reports:gallery' %}" class="{% nav_active '/daily/gallery/' %}"><i class="fa-solid fa-images"></i>Foto va video</a>
+  <a href="{% url 'meals:week' %}" class="{% nav_active '/meals/' %}"><i class="fa-solid fa-utensils"></i>Ovqat menyusi</a>
+  <a href="{% url 'groups:schedule' %}" class="{% nav_active '/groups/schedule/' %}"><i class="fa-regular fa-calendar-days"></i>Dars jadvali</a>
+  {% if finance_allowed %}<a href="{% url 'payments:list' %}" class="{% nav_active '/payments/' %}"><i class="fa-solid fa-wallet"></i>To'lovlar</a>{% endif %}
+  <a href="{% url 'messaging:inbox' %}" class="{% nav_active '/messages/' %}"><i class="fa-solid fa-comments"></i>Xabarlar</a>
+  <a href="{% url 'notifications:announcements' %}" class="{% nav_active '/notifications/announcements/' %}"><i class="fa-solid fa-bullhorn"></i>E'lonlar</a>
+  {% if user.role != 'parent' %}<a href="{% url 'analytics:index' %}" class="{% nav_active '/analytics/' %}"><i class="fa-solid fa-chart-column"></i>Hisobotlar</a>{% endif %}
+  {% if user.role == 'admin' %}<a href="{% url 'core:settings' %}" class="{% nav_active '/settings/' %}"><i class="fa-solid fa-gear"></i>Sozlamalar</a>{% endif %}
+</nav>

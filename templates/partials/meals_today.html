@@ -1,0 +1,5 @@
+<div class="card h-100"><div class="card-head"><h2>Bugungi menyu</h2><a href="{% url 'meals:week' %}">Haftalik</a></div>
+  <ul class="list-group list-group-flush">
+  {% for m in meals %}<li class="list-group-item"><small class="text-muted d-block">{{ m.get_meal_type_display }}</small>{{ m.title }}</li>
+  {% empty %}<li class="list-group-item text-muted">Bugunga menyu kiritilmagan</li>{% endfor %}
+  </ul></div>

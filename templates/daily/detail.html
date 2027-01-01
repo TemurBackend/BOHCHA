@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ report }}{% endblock %}
+{% block heading %}Kundalik hisobot{% endblock %}
+{% block content %}
+<div class="card mb-4"><div class="card-head"><h2><a href="{% url 'children:detail' report.child_id %}">{{ report.child }}</a> — {{ report.date|date:"d.m.Y" }}</h2>
+  {% if user.role != 'parent' and report.child.status == 'active' %}<a class="btn btn-sm btn-outline-primary" href="{% url 'reports:edit' report.pk %}">Tahrirlash</a>{% endif %}</div>
+<div class="card-body"><div class="row g-4">
+  <div class="col-md-4 report-block"><h3>Kayfiyat</h3><p class="fs-5">{{ report.get_mood_display|default:"—" }}</p></div>
+  <div class="col-md-4 report-block"><h3>🍽 Ovqatlanish</h3>{% for name, value in report.meals %}<div>{{ name }}: <b>{{ value }}</b></div>{% empty %}<p>—</p>{% endfor %}</div>
+  <div class="col-md-4 report-block"><h3>😴 Uyqu</h3>{% if report.sleep_start %}<p>{{ report.sleep_start|time:"H:i" }}–{{ report.sleep_end|time:"H:i" }}</p>{% endif %}<p>{{ report.get_sleep_quality_display|default:"—" }}</p></div>
+  <div class="col-md-6 report-block"><h3>🎨 Mashg'ulotlar</h3><p>{{ report.activities|default:"—"|linebreaksbr }}</p></div>
+  <div class="col-md-6 report-block"><h3>📚 O'rganish</h3><p>{{ report.learning|default:"—"|linebreaksbr }}</p></div>
+  <div class="col-md-6 report-block"><h3>👀 Kuzatuvlar</h3><p>{{ report.observations|default:"—"|linebreaksbr }}</p></div>
+  <div class="col-md-6 report-block highlight"><h3>💌 Ota-onaga eslatma</h3><p>{{ report.parent_note|default:"—"|linebreaksbr }}</p></div>
+</div><small class="text-muted">Muallif: {{ report.author|default:"—" }}</small></div></div>
+{% if media %}<div class="card"><div class="card-head"><h2>Shu kungi foto va video</h2></div><div class="card-body"><div class="gallery">{% for m in media %}{% include "daily/media_item.html" %}{% endfor %}</div></div></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Kvitansiya {{ payment.receipt_number }}{% endblock %}
+{% block heading %}Kvitansiya{% endblock %}
+{% block content %}
+<div class="receipt card">
+  <div class="card-body">
+    <div class="text-center mb-3"><h2 class="h4 mb-0">{{ kindergarten.name }}</h2><small>{{ kindergarten.address }}{% if kindergarten.phone %} · {{ kindergarten.phone }}{% endif %}</small></div>
+    <h3 class="h5 text-center">To'lov kvitansiyasi № {{ payment.receipt_number }}</h3>
+    {% if payment.is_cancelled %}<div class="alert alert-danger text-center fw-bold">BEKOR QILINGAN: {{ payment.cancel_reason }}</div>{% endif %}
+    <table class="table"><tbody>
+      <tr><th>Bola</th><td>{{ payment.invoice.child }}</td></tr>
+      <tr><th>Qaysi oy uchun</th><td>{{ payment.invoice.month|date:"m.Y" }}</td></tr>
+      <tr><th>To'lov sanasi</th><td>{{ payment.paid_on|date:"d.m.Y" }}</td></tr>
+      <tr><th>Usul</th><td>{{ payment.get_method_display }}</td></tr>
+      <tr><th>Summa</th><td class="fs-5 fw-bold">{{ payment.amount|som }}</td></tr>
+      <tr><th>Qabul qildi</th><td>{{ payment.recorded_by|default:"Onlayn to'lov" }}</td></tr>
+    </tbody></table>
+    <p class="mt-4">Imzo: ______________________</p>
+  </div>
+</div>
+<div class="text-center mt-3 no-print"><button class="btn btn-primary" data-print><i class="fa-solid fa-print me-1"></i>Chop etish</button> <a class="btn btn-light" href="{% url 'payments:detail' payment.invoice_id %}">Orqaga</a></div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Xabarlar{% endblock %}
+{% block heading %}Xabarlar{% endblock %}
+{% block content %}
+<div class="chat card {% if partner %}has-partner{% endif %}">
+  <div class="chat-list">
+    <form method="get" class="p-2"><input type="search" class="form-control" name="q" value="{{ query }}" placeholder="Ism bo'yicha qidirish" aria-label="Qidirish"></form>
+    {% for person, last, count in contacts %}
+      <a href="{% url 'messaging:thread' person.pk %}" class="{% if person.pk == partner.pk %}active{% endif %}">
+        <span class="avatar">{{ person.display_name|initials }}</span>
+        <span class="flex-grow-1 min-0"><b>{{ person.display_name }}</b><small>{% if last %}{{ last.body|truncatechars:35 }}{% else %}{{ person.get_role_display }}{% endif %}</small></span>
+        {% if count %}<span class="badge bg-primary">{{ count }}</span>{% endif %}
+      </a>
+    {% empty %}<div class="empty">Suhbatdosh yo'q</div>{% endfor %}
+  </div>
+  <div class="chat-main">
+  {% if partner %}
+    <div class="chat-head"><a class="d-md-none me-2" href="{% url 'messaging:inbox' %}" aria-label="Orqaga"><i class="fa-solid fa-arrow-left"></i></a><b>{{ partner.display_name }}</b> <small class="text-muted">{{ partner.get_role_display }}</small></div>
+    <div class="chat-body" data-scroll-bottom>
+      {% for m in thread %}<div class="bubble {% if m.sender_id == user.pk %}mine{% endif %}">{{ m.body|linebreaksbr }}<small>{{ m.created_at|date:"d.m H:i" }}{% if m.sender_id == user.pk %} · {% if m.read_at %}o'qildi ✓✓{% else %}yuborildi ✓{% endif %}{% endif %}</small></div>
+      {% empty %}<div class="empty">Hali xabar yo'q</div>{% endfor %}
+    </div>
+    {% if form %}<form method="post" class="chat-form">{% csrf_token %}<div class="flex-grow-1">{{ form.body }}{% for e in form.body.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div><button class="btn btn-primary" aria-label="Yuborish"><i class="fa-solid fa-paper-plane"></i></button></form>
+    {% else %}<div class="p-3 text-muted">Bu foydalanuvchiga endi xabar yubora olmaysiz.</div>{% endif %}
+  {% else %}<div class="empty m-auto"><i class="fa-regular fa-comments"></i>Suhbatni tanlang</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

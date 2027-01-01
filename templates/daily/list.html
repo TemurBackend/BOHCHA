@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Kundalik hisobotlar{% endblock %}
+{% block heading %}Kundalik hisobotlar{% endblock %}
+{% block content %}
+{% if user.role != 'parent' %}<div class="quick"><a class="btn btn-primary" href="{% url 'reports:add' %}"><i class="fa-solid fa-plus me-1"></i>Yangi hisobot</a><a class="btn btn-outline-primary" href="{% url 'reports:quick' %}">Guruh: ovqat va uyqu</a></div>{% endif %}
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md"><input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Bola ismi..." aria-label="Qidirish"></div>
+  <div class="col-md-3"><select name="child" class="form-select" aria-label="Bola"><option value="">Barcha bolalar</option>{% for c in children %}<option value="{{ c.pk }}" {% if c.pk == child_id %}selected{% endif %}>{{ c.full_name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><input type="date" name="date" value="{{ day|date:'Y-m-d' }}" class="form-control" aria-label="Sana"></div>
+  <div class="col-auto"><button class="btn btn-primary">Qidirish</button> <a class="btn btn-light" href="{% url 'reports:list' %}">Tozalash</a></div>
+</form>
+<div class="row g-3">
+{% for r in page_obj %}
+  <div class="col-md-6"><div class="card h-100"><div class="card-body">
+    <div class="d-flex justify-content-between"><b>{{ r.child }}</b><span class="text-muted">{{ r.date|date:"d.m.Y" }}</span></div>
+    <div class="my-2">{{ r.get_mood_display }}</div>
+    <div class="small">{% for name, value in r.meals %}<span class="chip">{{ name }}: {{ value }}</span>{% endfor %}{% if r.sleep_start %}<span class="chip">Uyqu: {{ r.sleep_start|time:"H:i" }}–{{ r.sleep_end|time:"H:i" }}</span>{% endif %}</div>
+    <p class="mt-2 mb-2">{{ r.activities|truncatechars:120 }}</p>
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'reports:detail' r.pk %}">Batafsil</a>
+    {% if user.role != 'parent' and r.child.status == 'active' %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'reports:edit' r.pk %}">Tahrirlash</a>{% endif %}
+  </div></div></div>
+{% empty %}<div class="col-12"><div class="card"><div class="empty"><i class="fa-regular fa-folder-open"></i>Hisobot topilmadi</div></div></div>{% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

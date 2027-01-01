@@ -1,0 +1,5 @@
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><select name="group" class="form-select" aria-label="Guruh">{% for g in groups %}<option value="{{ g.pk }}" {% if g.pk == group.pk %}selected{% endif %}>{{ g.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><input type="date" name="date" class="form-control" value="{{ day|date:'Y-m-d' }}" max="{{ today|date:'Y-m-d' }}" aria-label="Sana"></div>
+  <div class="col-auto"><button class="btn btn-outline-primary">Ochish</button></div>
+</form>

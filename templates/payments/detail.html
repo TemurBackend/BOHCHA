@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}To'lov: {{ invoice }}{% endblock %}
+{% block heading %}To'lov hisobi{% endblock %}
+{% block content %}
+<div class="stat-grid three">
+  {% include "partials/stat.html" with icon="fa-file-invoice" color="indigo" label="Summa" value=invoice.amount|som %}
+  {% include "partials/stat.html" with icon="fa-circle-check" color="teal" label="To'langan" value=invoice.paid|som %}
+  {% include "partials/stat.html" with icon="fa-circle-exclamation" color="amber" label="Qoldiq" value=invoice.balance|som hint=invoice.state.0 %}
+</div>
+<div class="row g-4">
+  <div class="col-lg-8"><div class="card"><div class="card-head"><h2>{{ invoice.child }} · {{ invoice.month|date:"m.Y" }} (muddat: {{ invoice.due_date|date:"d.m.Y" }})</h2></div>
+    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Kvitansiya</th><th>Sana</th><th>Usul</th><th>Summa</th><th></th></tr></thead><tbody>
+    {% for p in payments %}
+      <tr class="{% if p.is_cancelled %}cancelled{% endif %}"><td>{{ p.receipt_number }}{% if p.is_cancelled %}<small class="d-block">Bekor: {{ p.cancel_reason }}</small>{% endif %}</td><td>{{ p.paid_on|date:"d.m.Y" }}</td><td>{{ p.get_method_display }}</td><td>{{ p.amount|som }}</td>
+      <td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{% url 'payments:receipt' p.pk %}"><i class="fa-solid fa-print"></i> Kvitansiya</a>
+      {% if user.role == 'admin' and not p.is_cancelled %}<button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#cancel{{ p.pk }}">Bekor qilish</button>{% endif %}</td></tr>
+    {% empty %}<tr><td colspan="5" class="empty">To'lov yo'q</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+  {% if form and invoice.balance > 0 %}<div class="col-lg-4"><div class="card"><div class="card-head"><h2>To'lov qabul qilish</h2></div><div class="card-body">
+    <form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}<button class="btn btn-primary mt-3 w-100">Qabul qilish</button></form>
+  </div></div></div>{% endif %}
+</div>
+{% if user.role == 'admin' %}{% for p in payments %}{% if not p.is_cancelled %}
+<div class="modal fade" id="cancel{{ p.pk }}" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <form method="post" action="{% url 'payments:cancel' p.pk %}">{% csrf_token %}
+    <div class="modal-header"><h5 class="modal-title">{{ p.receipt_number }} ni bekor qilish</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Yopish"></button></div>
+    <div class="modal-body">{% include "partials/form_fields.html" with form=cancel_form %}</div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Yopish</button><button class="btn btn-danger">Bekor qilish</button></div>
+  </form></div></div></div>
+{% endif %}{% endfor %}{% endif %}
+{% endblock %}

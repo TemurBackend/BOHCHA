@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}E'lonlar{% endblock %}
+{% block heading %}E'lonlar{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3"><form method="get" class="d-flex gap-2"><input type="search" name="q" class="form-control" value="{{ query }}" placeholder="Sarlavha..." aria-label="Qidirish"><button class="btn btn-outline-primary">Qidirish</button></form>
+  {% if user.role != 'parent' %}<a class="btn btn-primary ms-auto" href="{% url 'notifications:announcement_add' %}"><i class="fa-solid fa-plus me-1"></i>Yangi e'lon</a>{% endif %}</div>
+{% for a in page_obj %}
+  <div class="card mb-3"><div class="card-body"><div class="d-flex justify-content-between gap-2"><h2 class="h5">{{ a.title }}</h2><span class="chip">{% if a.group %}{{ a.group }}{% else %}{{ a.get_audience_display }}{% endif %}</span></div>
+    <p>{{ a.body|linebreaksbr }}</p><small class="text-muted">{{ a.author|default:"—" }} · {{ a.created_at|date:"d.m.Y H:i" }}</small>
+    {% if user.role == 'admin' or a.author_id == user.pk %}<div class="mt-2"><a class="btn btn-sm btn-outline-secondary" href="{% url 'notifications:announcement_edit' a.pk %}">Tahrirlash</a> <a class="btn btn-sm btn-outline-danger" href="{% url 'notifications:announcement_delete' a.pk %}" data-confirm="E'lon o'chirilsinmi?">O'chirish</a></div>{% endif %}
+  </div></div>
+{% empty %}<div class="card"><div class="empty"><i class="fa-solid fa-bullhorn"></i>E'lon yo'q</div></div>{% endfor %}
+{% include "partials/pagination.html" %}
+{% endblock %}

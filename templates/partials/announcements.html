@@ -1,0 +1,5 @@
+<div class="card h-100"><div class="card-head"><h2>E'lonlar</h2><a href="{% url 'notifications:announcements' %}">Hammasi</a></div>
+  <ul class="list-group list-group-flush">
+  {% for a in announcements %}<li class="list-group-item"><strong>{{ a.title }}</strong><div class="small text-muted">{{ a.body|truncatechars:110 }}</div></li>
+  {% empty %}<li class="list-group-item text-muted">E'lon yo'q</li>{% endfor %}
+  </ul></div>

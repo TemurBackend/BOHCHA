@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Foto va video{% endblock %}
+{% block heading %}Foto va video{% endblock %}
+{% block content %}
+{% if form %}<div class="card mb-4"><div class="card-head"><h2>Yangi fayl yuklash</h2></div><div class="card-body">
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}
+    <div class="form-text">JPG/PNG/WEBP (5 MB gacha) yoki MP4/WEBM (50 MB gacha).</div><button class="btn btn-primary mt-3"><i class="fa-solid fa-upload me-1"></i>Yuklash</button></form>
+</div></div>{% endif %}
+<form method="get" class="d-flex gap-2 mb-3"><select name="child" class="form-select w-auto" aria-label="Bola"><option value="">Barcha bolalar</option>{% for c in children %}<option value="{{ c.pk }}" {% if c.pk == child_id %}selected{% endif %}>{{ c.full_name }}</option>{% endfor %}</select><button class="btn btn-outline-primary">Saralash</button></form>
+<div class="gallery">
+{% for m in page_obj %}
+  <div>{% include "daily/media_item.html" %}
+  {% if user.role == 'admin' or m.uploaded_by_id == user.pk %}<a class="btn btn-sm btn-outline-danger" href="{% url 'reports:media_delete' m.pk %}" data-confirm="Fayl o'chirilsinmi?"><i class="fa-solid fa-trash me-1"></i>O'chirish</a>{% endif %}</div>
+{% empty %}<div class="empty"><i class="fa-regular fa-image"></i>Fayl yo'q</div>{% endfor %}
+</div>
+{% include "partials/pagination.html" %}
+{% endblock %}

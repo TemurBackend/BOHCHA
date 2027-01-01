@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Bildirishnomalar{% endblock %}
+{% block heading %}Bildirishnomalar{% endblock %}
+{% block content %}
+<div class="card"><div class="card-head"><div class="btn-group"><a class="btn btn-sm {% if only_unread %}btn-outline-primary{% else %}btn-primary{% endif %}" href="{% url 'notifications:center' %}">Hammasi</a><a class="btn btn-sm {% if only_unread %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?unread=1">O'qilmagan</a></div>
+  <form method="post" action="{% url 'notifications:read_all' %}">{% csrf_token %}<button class="btn btn-sm btn-light">Hammasini o'qilgan qilish</button></form></div>
+  <div class="list-group list-group-flush">
+  {% for n in page_obj %}
+    <form method="post" action="{% url 'notifications:open' n.pk %}">{% csrf_token %}<button class="list-group-item list-group-item-action text-start {% if not n.read_at %}unread{% endif %}"><b>{{ n.title }}</b><div>{{ n.body }}</div><small class="text-muted">{{ n.created_at|date:"d.m.Y H:i" }}</small></button></form>
+  {% empty %}<div class="empty"><i class="fa-regular fa-bell-slash"></i>Bildirishnoma yo'q</div>{% endfor %}
+  </div></div>
+{% include "partials/pagination.html" %}
+{% endblock %}

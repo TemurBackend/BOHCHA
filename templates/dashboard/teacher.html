@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="stat-grid">
+  {% include "partials/stat.html" with icon="fa-child-reaching" color="indigo" label="Mening bolalarim" value=attendance.total %}
+  {% include "partials/stat.html" with icon="fa-clipboard-check" color="teal" label="Bugun kelgan" value=attendance.attended %}
+  {% include "partials/stat.html" with icon="fa-hourglass-half" color="amber" label="Davomat belgilanmagan" value=attendance.unmarked %}
+  {% include "partials/stat.html" with icon="fa-book-open" color="rose" label="Bugungi hisobotlar" value=reported %}
+</div>
+<div class="quick">
+  <a class="btn btn-primary" href="{% url 'attendance:mark' %}"><i class="fa-solid fa-clipboard-check me-1"></i>Davomat olish</a>
+  <a class="btn btn-outline-primary" href="{% url 'reports:add' %}"><i class="fa-solid fa-pen me-1"></i>Hisobot yozish</a>
+  <a class="btn btn-outline-primary" href="{% url 'reports:quick' %}"><i class="fa-solid fa-utensils me-1"></i>Ovqat va uyqu</a>
+  <a class="btn btn-outline-primary" href="{% url 'reports:gallery' %}"><i class="fa-solid fa-upload me-1"></i>Foto/video yuklash</a>
+  <a class="btn btn-outline-primary" href="{% url 'groups:schedule' %}?mine=1"><i class="fa-regular fa-calendar me-1"></i>Jadvalim</a>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-head"><h2>Guruhlarim</h2></div>
+    <div class="list-group list-group-flush">{% for g in groups %}<a class="list-group-item list-group-item-action d-flex justify-content-between" href="{% url 'groups:detail' g.pk %}"><span>{{ g.name }}</span><span class="badge bg-primary">{{ g.n }} bola</span></a>{% empty %}<div class="list-group-item text-muted">Sizga guruh biriktirilmagan</div>{% endfor %}</div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-head"><h2>Bugungi jadval</h2></div>
+    <ul class="list-group list-group-flush">{% for s in schedule %}<li class="list-group-item"><b>{{ s.start_time|time:"H:i" }}–{{ s.end_time|time:"H:i" }}</b> {{ s.title }} <small class="text-muted">· {{ s.group }}</small></li>{% empty %}<li class="list-group-item text-muted">Bugun mashg'ulot yo'q</li>{% endfor %}</ul></div></div>
+  <div class="col-lg-6">{% include "partials/meals_today.html" %}</div>
+  <div class="col-lg-6">{% include "partials/announcements.html" %}</div>
+</div>
+{% endblock %}

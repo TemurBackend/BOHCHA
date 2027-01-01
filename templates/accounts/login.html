@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Kirish{% endblock %}
+{% block anonymous %}
+<main class="login-page">
+  <section class="login-hero">
+    <div class="brand-icon big"><i class="fa-solid fa-sun"></i></div>
+    <h1>{{ kindergarten.name }}</h1>
+    <p>Davomat, kundalik hisobotlar, ovqat menyusi, to'lovlar va ota-onalar bilan aloqa — bitta tizimda.</p>
+  </section>
+  <section class="login-box">
+    <form method="post" novalidate>{% csrf_token %}
+      <h2>Tizimga kirish</h2>
+      {% if form.errors %}<div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}{% empty %}Login va parolni kiriting.{% endfor %}</div>{% endif %}
+      <label class="form-label" for="id_username">Login</label>{{ form.username }}
+      <label class="form-label mt-3" for="id_password">Parol</label>{{ form.password }}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primary w-100 mt-4">Kirish</button>
+      <p class="text-muted small mt-3 mb-0">Parolni unutdingizmi? Bog'cha administratoriga murojaat qiling.</p>
+    </form>
+  </section>
+</main>
+{% endblock %}

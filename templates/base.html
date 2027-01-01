@@ -1,0 +1,71 @@
+{% load static ui %}<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ title|default:"Bosh sahifa" }}{% endblock %} · {{ kindergarten.name }}</title>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}">
+  <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/fontawesome/css/all.min.css' %}" rel="stylesheet">
+  <link href="{% static 'css/app.css' %}" rel="stylesheet">
+</head>
+<body>
+{% if user.is_authenticated %}
+<div class="app">
+  <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar">
+    {% include "partials/sidebar.html" %}
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="btn btn-light d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-label="Menyu"><i class="fa-solid fa-bars"></i></button>
+      <div class="topbar-title">{% block heading %}{{ title|default:"Bosh sahifa" }}{% endblock %}</div>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <a class="icon-btn" href="{% url 'messaging:inbox' %}" aria-label="Xabarlar"><i class="fa-regular fa-comment-dots"></i>{% if unread_messages %}<span class="dot">{{ unread_messages }}</span>{% endif %}</a>
+        <div class="dropdown">
+          <button class="icon-btn" data-bs-toggle="dropdown" aria-label="Bildirishnomalar"><i class="fa-regular fa-bell"></i>{% if unread_notifications %}<span class="dot">{{ unread_notifications }}</span>{% endif %}</button>
+          <div class="dropdown-menu dropdown-menu-end notif-menu">
+            {% for n in latest_notifications %}
+              <form method="post" action="{% url 'notifications:open' n.pk %}">{% csrf_token %}
+                <button class="dropdown-item {% if not n.read_at %}unread{% endif %}"><strong>{{ n.title }}</strong><small>{{ n.body }}</small></button>
+              </form>
+            {% empty %}<div class="px-3 py-2 text-muted">Bildirishnoma yo'q</div>{% endfor %}
+            <div class="dropdown-divider"></div>
+            <a class="dropdown-item text-center text-primary" href="{% url 'notifications:center' %}">Hammasini ko'rish</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="user-btn" data-bs-toggle="dropdown"><span class="avatar">{{ user.display_name|initials }}</span><span class="d-none d-md-block text-start"><b>{{ user.display_name }}</b><small>{{ user.get_role_display }}</small></span></button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="fa-regular fa-user me-2"></i>Profil va parol</a></li>
+            <li><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="dropdown-item text-danger"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Chiqish</button></form></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+    <main class="content">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Tasdiqlang</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Yopish"></button></div>
+    <div class="modal-body" id="confirmText"></div>
+    <form method="post" id="confirmForm">{% csrf_token %}
+      <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Bekor qilish</button><button class="btn btn-danger">Ha, o'chirish</button></div>
+    </form>
+  </div></div>
+</div>
+{% else %}
+  {% block anonymous %}<main class="container py-5">{% block public %}{% endblock %}</main>{% endblock %}
+{% endif %}
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  {% for message in messages %}
+  <div class="toast align-items-center border-0 text-bg-{% if message.tags == 'error' %}danger{% else %}success{% endif %}" role="status" data-bs-delay="5000">
+    <div class="d-flex"><div class="toast-body">{{ message }}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Yopish"></button></div>
+  </div>
+  {% endfor %}
+</div>
+<script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+{% block scripts %}{% endblock %}
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

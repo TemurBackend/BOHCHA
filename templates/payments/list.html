@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block content %}
+<div class="stat-grid three">
+  {% include "partials/stat.html" with icon="fa-file-invoice" color="indigo" label="Jami hisoblangan" value=billed|som %}
+  {% include "partials/stat.html" with icon="fa-circle-check" color="teal" label="To'langan" value=paid|som %}
+  {% include "partials/stat.html" with icon="fa-circle-exclamation" color="amber" label="Qarzdorlik" value=debt|som %}
+</div>
+<div class="card">
+  <div class="card-head"><h2>Oylik hisoblar</h2>
+    {% if user.role == 'admin' %}<div class="d-flex gap-2">
+      <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#generateModal"><i class="fa-solid fa-wand-magic-sparkles me-1"></i>Oy uchun hisoblash</button>
+      <a class="btn btn-primary" href="{{ create_url }}"><i class="fa-solid fa-plus me-1"></i>Qo'shish</a></div>{% endif %}</div>
+  <div class="card-body">{% include "partials/filters.html" %}{% include "partials/table.html" %}{% include "partials/pagination.html" %}</div>
+</div>
+{% if user.role == 'admin' %}
+<div class="modal fade" id="generateModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <form method="post" action="{% url 'payments:generate' %}">{% csrf_token %}
+    <div class="modal-header"><h5 class="modal-title">Oylik hisoblarni yaratish</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Yopish"></button></div>
+    <div class="modal-body">{% include "partials/form_fields.html" with form=generate_form %}<p class="text-muted small mt-2 mb-0">Barcha faol bolalarga guruh yoki shaxsiy tarif bo'yicha hisob yoziladi. Mavjudlari takrorlanmaydi.</p></div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Bekor qilish</button><button class="btn btn-primary">Yaratish</button></div>
+  </form></div></div></div>
+{% endif %}
+{% endblock %}

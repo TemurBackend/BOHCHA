@@ -1,0 +1,33 @@
+{% load ui %}
+<div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+      {% for c in row %}
+        <td {% if c.actions is not None %}class="text-end text-nowrap"{% endif %}>
+        {% if c.actions is not None %}
+          {% for a in c.actions %}
+            <a class="btn btn-sm btn-outline-{{ a.color }}" href="{{ a.url }}" title="{{ a.label }}" aria-label="{{ a.label }}" {% if a.kind == 'delete' %}data-confirm="Haqiqatan ham o'chirilsinmi? Bu amalni qaytarib bo'lmaydi."{% endif %}><i class="fa-solid {{ a.icon }}"></i></a>
+          {% endfor %}
+        {% else %}
+          <div class="d-flex align-items-center gap-2">
+            {% if c.avatar %}{% if c.avatar is True %}<span class="avatar">{{ c.text|initials }}</span>{% else %}<img class="avatar" src="{{ c.avatar }}" alt="">{% endif %}{% endif %}
+            <div>
+              {% if c.badge %}<span class="badge rounded-pill bg-{{ c.badge }}-subtle text-{{ c.badge }}-emphasis">{{ c.text }}</span>
+              {% elif c.url %}<a class="fw-semibold text-decoration-none" href="{{ c.url }}">{{ c.text }}</a>
+              {% else %}{{ c.text }}{% endif %}
+              {% if c.sub %}<small class="d-block text-muted">{{ c.sub }}</small>{% endif %}
+            </div>
+          </div>
+        {% endif %}
+        </td>
+      {% endfor %}
+      </tr>
+    {% empty %}
+      <tr><td colspan="{{ headers|length }}" class="empty"><i class="fa-regular fa-folder-open"></i>Ma'lumot topilmadi</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>

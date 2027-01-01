@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block content %}
+{% if unpaid_total %}<div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2"><span><i class="fa-solid fa-wallet me-2"></i>To'lanmagan summa: <b>{{ unpaid_total|som }}</b></span><a class="btn btn-sm btn-warning" href="{% url 'payments:list' %}">To'lovlarni ko'rish</a></div>{% endif %}
+<div class="row g-4">
+{% for card in cards %}
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body">
+    <div class="d-flex align-items-center gap-3 mb-3">
+      {% if card.child.photo %}<img class="avatar lg" src="{% url 'children:photo' card.child.pk %}" alt="">{% else %}<span class="avatar lg">{{ card.child.full_name|initials }}</span>{% endif %}
+      <div><h2 class="h5 mb-0">{{ card.child.full_name }}</h2><small class="text-muted">{{ card.child.group|default:"Guruhsiz" }} · {{ card.child.age }} yosh</small></div>
+    </div>
+    <p class="mb-2">Bugungi davomat: {% if card.today %}<b>{{ card.today.get_status_display }}</b>{% if card.today.arrival_time %} ({{ card.today.arrival_time|time:"H:i" }}){% endif %}{% else %}<span class="text-muted">hali belgilanmagan</span>{% endif %}</p>
+    {% if card.report %}<p class="mb-3">So'nggi hisobot: <a href="{% url 'reports:detail' card.report.pk %}">{{ card.report.date|date:"d.m.Y" }}</a> {{ card.report.get_mood_display }}</p>{% endif %}
+    <div class="actions"><a class="btn btn-sm btn-primary" href="{% url 'children:detail' card.child.pk %}">Profil</a>
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'reports:list' %}?child={{ card.child.pk }}">Hisobotlar</a>
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'attendance:history' %}?child={{ card.child.pk }}">Davomat</a>
+    <a class="btn btn-sm btn-outline-primary" href="{% url 'messaging:inbox' %}">Tarbiyachiga yozish</a></div>
+  </div></div></div>
+{% empty %}<div class="col-12"><div class="alert alert-info">Hisobingizga hali farzand biriktirilmagan. Administratorga murojaat qiling.</div></div>{% endfor %}
+  <div class="col-lg-6">{% include "partials/meals_today.html" %}</div>
+  <div class="col-lg-6">{% include "partials/announcements.html" %}</div>
+  {% if media %}<div class="col-12"><div class="card"><div class="card-head"><h2>So'nggi foto va videolar</h2><a href="{% url 'reports:gallery' %}">Hammasi</a></div><div class="card-body"><div class="gallery">{% for m in media %}{% include "daily/media_item.html" %}{% endfor %}</div></div></div></div>{% endif %}
+</div>
+{% endblock %}

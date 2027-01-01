@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Ovqat menyusi{% endblock %}
+{% block heading %}Haftalik ovqat menyusi{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap gap-2 mb-3 align-items-center">
+  <a class="btn btn-light" href="?week={{ previous|date:'Y-m-d' }}">‹ Oldingi hafta</a>
+  <b>{{ start|date:"d.m.Y" }} haftasi</b>
+  <a class="btn btn-light" href="?week={{ next|date:'Y-m-d' }}">Keyingi hafta ›</a>
+  <a class="btn btn-light" href="{% url 'meals:week' %}">Bu hafta</a>
+  {% if user.role == 'admin' %}<form method="post" action="{% url 'meals:copy' %}" class="ms-auto">{% csrf_token %}<input type="hidden" name="week" value="{{ start|date:'Y-m-d' }}"><button class="btn btn-outline-primary"><i class="fa-regular fa-copy me-1"></i>O'tgan haftadan ko'chirish</button></form>{% endif %}
+</div>
+<div class="week-grid">
+{% for day in days %}
+  <div class="card {% if day.date == today %}is-today{% endif %}"><div class="card-head"><h2>{{ day.name }} <small class="text-muted">{{ day.date|date:"d.m" }}</small></h2></div>
+  <ul class="list-group list-group-flush">
+  {% for type, label, meal in day.meals %}
+    <li class="list-group-item"><small class="text-muted d-block">{{ label }}</small>
+    {% if meal %}<b>{{ meal.title }}</b>{% if meal.description %}<div class="small">{{ meal.description }}</div>{% endif %}{% if meal.calories %}<span class="chip">{{ meal.calories }} kkal</span>{% endif %}
+      {% if user.role == 'admin' %}<div class="mt-1"><a class="btn btn-sm btn-outline-secondary" href="{% url 'meals:edit' meal.pk %}" aria-label="Tahrirlash"><i class="fa-solid fa-pen"></i></a> <a class="btn btn-sm btn-outline-danger" href="{% url 'meals:delete' meal.pk %}" data-confirm="Taom o'chirilsinmi?" aria-label="O'chirish"><i class="fa-solid fa-trash"></i></a></div>{% endif %}
+    {% elif user.role == 'admin' %}<a class="small" href="{% url 'meals:add' %}?date={{ day.date|date:'Y-m-d' }}&type={{ type }}">+ qo'shish</a>
+    {% else %}—{% endif %}</li>
+  {% endfor %}
+  </ul></div>
+{% endfor %}
+</div>
+{% endblock %}
